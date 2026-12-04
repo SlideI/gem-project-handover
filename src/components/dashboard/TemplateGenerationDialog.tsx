@@ -3,14 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Users, ShieldAlert, HomeIcon, Scale, type LucideIcon } from "lucide-react";
-
-const templateTypes: { id: string; label: string; Icon: LucideIcon }[] = [
-  { id: "multi-agency", label: "Multi-agency Team Meeting", Icon: Users },
-  { id: "roit", label: "ROIT", Icon: ShieldAlert },
-  { id: "care-request", label: "Care Request", Icon: HomeIcon },
-  { id: "youth-justice-admission", label: "Youth Justice Admission Form", Icon: Scale },
-];
+import { TEMPLATES } from "@/lib/templates";
 
 interface TemplateGenerationDialogProps {
   open: boolean;
@@ -56,14 +49,19 @@ export const TemplateGenerationDialog = ({
             onValueChange={setSelectedTemplate}
             className="space-y-2"
           >
-            {templateTypes.map(({ id, label, Icon }) => (
+            {TEMPLATES.map(({ id, label, initials, colorClass }) => (
               <div key={id} className="flex items-center space-x-2">
                 <RadioGroupItem value={id} id={`template-${id}`} />
                 <Label
                   htmlFor={`template-${id}`}
                   className="text-sm font-normal cursor-pointer flex items-center gap-2"
                 >
-                  <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                  <span
+                    className={`inline-flex items-center justify-center rounded px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide ${colorClass}`}
+                    aria-hidden="true"
+                  >
+                    {initials}
+                  </span>
                   {label}
                 </Label>
               </div>

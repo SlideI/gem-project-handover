@@ -1,6 +1,7 @@
-import { HelpCircle, Users, ShieldAlert, HomeIcon, Scale, type LucideIcon } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Label } from "@/components/ui/label";
+import { getTemplatesForLabel } from "@/lib/templates";
 
 interface FieldWithPromptProps {
   label: string;
@@ -8,33 +9,6 @@ interface FieldWithPromptProps {
   children: React.ReactNode;
   htmlFor?: string;
 }
-
-const TEMPLATES: { id: string; label: string; Icon: LucideIcon; colorClass: string }[] = [
-  { id: "multi-agency", label: "Multi-agency Team Meeting", Icon: Users, colorClass: "text-sky-600" },
-  { id: "roit", label: "ROIT", Icon: ShieldAlert, colorClass: "text-amber-600" },
-  { id: "care-request", label: "Care Request", Icon: HomeIcon, colorClass: "text-emerald-600" },
-  { id: "youth-justice-admission", label: "Youth Justice Admission Form", Icon: Scale, colorClass: "text-violet-600" },
-];
-
-// Deterministic pseudo-random assignment seeded by the field label so the same
-// question always shows the same set of template icons across renders.
-const hash = (s: string) => {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
-};
-
-const getTemplatesForLabel = (label: string) => {
-  const h = hash(label);
-  // 1 or 2 icons per field
-  const count = (h % 2) + 1;
-  const start = h % TEMPLATES.length;
-  const picks: typeof TEMPLATES = [];
-  for (let i = 0; i < count; i++) {
-    picks.push(TEMPLATES[(start + i * 2 + 1) % TEMPLATES.length]);
-  }
-  return picks;
-};
 
 export const FieldWithPrompt = ({ label, prompt, children, htmlFor }: FieldWithPromptProps) => {
   const templates = getTemplatesForLabel(label);
@@ -56,10 +30,14 @@ export const FieldWithPrompt = ({ label, prompt, children, htmlFor }: FieldWithP
         )}
         <TooltipProvider>
           <div className="flex items-center gap-1">
-            {templates.map(({ id, label: tLabel, Icon, colorClass }) => (
+            {templates.map(({ id, label: tLabel, initials, colorClass }) => (
               <Tooltip key={id}>
                 <TooltipTrigger asChild>
-                  <Icon className={`h-3.5 w-3.5 ${colorClass} cursor-help opacity-80`} />
+                  <span
+                    className={`inline-flex items-center justify-center rounded px-1 py-px text-[9px] font-bold leading-none tracking-wide cursor-help opacity-90 ${colorClass}`}
+                  >
+                    {initials}
+                  </span>
                 </TooltipTrigger>
                 <TooltipContent>
                   <p className="text-xs">Included in: {tLabel}</p>
